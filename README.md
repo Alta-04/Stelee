@@ -1,6 +1,17 @@
-# Stelee
+<h1 align="center">Stelee</h1>
 
-A privacy-first browser agent as a Chrome (MV3) extension.
+<p align="center"><strong>A privacy-first AI browser agent for Chrome.</strong><br>
+It reads pages as a semantic tree, runs tasks with a local or cloud model, and masks your personal data on your device before anything is sent.</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-black" alt="License: Apache 2.0"></a>
+  <a href="https://github.com/Alta-04/Stelee/releases/latest"><img src="https://img.shields.io/github/v/release/Alta-04/Stelee?color=black" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Chrome-125%2B-black" alt="Chrome 125 or newer">
+  <img src="https://img.shields.io/badge/models-Ollama%20%C2%B7%20LM%20Studio%20%C2%B7%20cloud-black" alt="Works with Ollama, LM Studio or a cloud model">
+</p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp"><img src="docs/images/hero-light.webp" alt="Stelee in the Chrome side panel, finding blue running shoes on a demo shop and saving them to a table" width="900"></picture></p>
+
 
 - **Semantic page tree.** Built from the DevTools Protocol (`DOMSnapshot` + accessibility tree), including iframes and shadow DOM. Every interactive element gets an `[#N]` index.
 - **Agent.** A local or cloud LLM drives the current tab: click, type, scroll, navigate, read, seek videos. It uses native tool calling where the provider supports it and JSON mode otherwise. You can require approval for risky actions or for every step. A step limit, a token counter and trace export are built in.
@@ -8,6 +19,23 @@ A privacy-first browser agent as a Chrome (MV3) extension.
 - **Autofill.** Fills from a profile saved locally, with rule-based field matching. Optional AI matching sends field labels only, never your values. High-risk fields (cards, IDs, OTPs, passwords) are never filled.
 
 Created by **Roger E** ([@Alta-04](https://github.com/Alta-04)) and **Ajay Krishna D** ([@ajaykrishnad](https://github.com/ajaykrishnad)). The semantic-tree approach is adapted from the Python [Web-Use](https://github.com/Jeomon/Web-Use) agent by CursorTouch (MIT); see [Credits](#credits).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-dark.webp"><img src="docs/images/agent-light.webp" alt="Finished run with the collected data table and the privacy receipt" width="280"></picture><br><sub><b>Agent</b>: results, data and a privacy receipt</sub></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/inspect-dark.webp"><img src="docs/images/inspect-light.webp" alt="The semantic page tree with numbered interactive elements" width="280"></picture><br><sub><b>Inspect</b>: the page as the model sees it</sub></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/read-dark.webp"><img src="docs/images/read-light.webp" alt="Read aloud: a keyboard-navigable outline of the page" width="280"></picture><br><sub><b>Read aloud</b>: page outline spoken on-device</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/library-dark.webp"><img src="docs/images/library-light.webp" alt="Library with saved tasks, a scheduled recording and run history" width="280"></picture><br><sub><b>Library</b>: Teach mode, schedules, history</sub></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/redact-dark.webp"><img src="docs/images/redact-light.webp" alt="Screenshot redaction with an original/redacted comparison slider" width="280"></picture><br><sub><b>Redact</b>: on-device screenshot redaction</sub></td>
+    <td align="center" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.webp"><img src="docs/images/settings-light.webp" alt="Settings page with per-site rules" width="280"></picture><br><sub><b>Settings</b>: per-site rules, model, data</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots use a fictional demo shop; no real accounts or personal data.</sub>
 
 ## Install (unpacked)
 
