@@ -33,6 +33,10 @@ export async function launchBrowser({ extraArgs = [], headless = true, extension
   const exe = findBrowser();
   if (!exe) throw new Error('No Chrome/Edge found. Set CHROME_PATH.');
   const userDataDir = mkdtempSync(join(tmpdir(), 'stelee-cdp-'));
+  // CI Linux runners (Ubuntu 24.04+) block the user namespaces Chrome's
+  // sandbox needs, so Chrome exits at once there. The test browser only
+  // visits local fixtures, so in CI on Linux it runs without the sandbox.
+  const ciLinux = process.platform === 'linux' && Boolean(process.env.CI || process.env.STELEE_NO_SANDBOX);
   const args = [
     ...(headless ? ['--headless=new'] : []),
     '--remote-debugging-port=0',
@@ -41,15 +45,25 @@ export async function launchBrowser({ extraArgs = [], headless = true, extension
     '--no-default-browser-check',
     '--disable-gpu',
     '--window-size=1280,800',
+    ...(ciLinux ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
     ...(extensionPath ? ['--remote-debugging-pipe', '--enable-unsafe-extension-debugging'] : []),
     ...extraArgs,
     'about:blank',
   ];
   // fd 3 = commands to the browser, fd 4 = replies (NUL-separated JSON).
-  const proc = spawn(exe, args, { stdio: extensionPath ? ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] : 'ignore' });
+  // stderr is kept (last few KB) so a failed start says why.
+  const proc = spawn(exe, args, { stdio: extensionPath ? ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] : ['ignore', 'ignore', 'pipe'] });
+  let stderr = '';
+  proc.stderr.on('data', (chunk) => { stderr = (stderr + chunk.toString('utf8')).slice(-4000); });
+  let exitCode = null;
+  proc.on('exit', (code, signal) => { exitCode = code ?? signal; });
   const portFile = join(userDataDir, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  if (!existsSync(portFile)) { proc.kill(); throw new Error('Browser did not start.'); }
+  for (let i = 0; i < 300 && !existsSync(portFile) && exitCode === null; i++) await sleep(100);
+  if (!existsSync(portFile)) {
+    proc.kill();
+    const why = stderr.trim().split('\n').slice(-15).join('\n');
+    throw new Error(`Browser did not start (${exitCode === null ? 'timed out after 30 s' : `exited with ${exitCode}`}): ${exe}${why ? `\n--- browser output ---\n${why}` : ''}`);
+  }
   let port = '';
   for (let i = 0; i < 20 && !port; i++) {
     port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
