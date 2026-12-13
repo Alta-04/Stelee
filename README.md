@@ -1,7 +1,6 @@
-<h1 align="center">Stelee</h1>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png"><img src="docs/images/banner-light.png" alt="Stelee: a privacy-first AI agent for your browser. Your data is masked before anything leaves." width="100%"></picture></p>
 
-<p align="center"><strong>A privacy-first AI browser agent for Chrome.</strong><br>
-It reads pages as a semantic tree, runs tasks with a local or cloud model, and masks your personal data on your device before anything is sent.</p>
+<p align="center">It reads pages as a semantic tree, runs tasks with a local or cloud model, and masks your personal data on your device before anything is sent.</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-black" alt="License: Apache 2.0"></a>
