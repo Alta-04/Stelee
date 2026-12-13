@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Stelee fixture</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; }
+  .card { cursor: pointer; padding: 8px; border: 1px solid #ccc; }
+  #below { margin-top: 1600px; }
+  iframe { width: 400px; height: 160px; border: 1px solid #999; margin-left: 30px; }
+  .gone { display: none; }
+</style>
+</head>
+<body>
+  <h1>Account settings</h1>
+  <p>Contact us at support@example.com or call +91 98765 43210.</p>
+  <p>Your OTP is 482913. Card on file: 4111 1111 1111 1111.</p>
+  <a href="/help?token=abc123secret&amp;page=2">Help centre</a>
+  <a href="mailto:jane.doe@example.com">Email Jane</a>
+  <div class="card" onclick="void 0"><span>Open</span> <b>dashboard</b></div>
+  <button type="button">Forgot password?</button>
+
+  <form>
+    <label for="email">Email address</label>
+    <input id="email" type="email" value="jane.doe@example.com" />
+    <label for="pw">Password</label>
+    <input id="pw" type="password" value="hunter2" />
+    <label for="q">Search</label>
+    <input id="q" type="text" value="red shoes" />
+    <label><input id="agree" type="checkbox" checked /> I agree</label>
+    <select id="country"><option>India</option><option selected>Canada</option></select>
+    <button type="submit">Place order</button>
+  </form>
+
+  <div class="gone"><button>Hidden button</button></div>
+  <button style="position:absolute;left:0;top:0;visibility:hidden">Invisible button</button>
+  <my-widget></my-widget>
+
+  <iframe srcdoc="<!doctype html><body style='margin:10px'><button id='inner'>Inner button</button><p>Frame text</p></body>"></iframe>
+
+  <p id="below">Far below the fold</p>
+
+  <script>
+    customElements.define('my-widget', class extends HTMLElement {
+      constructor() {
+        super();
+        this.attachShadow({ mode: 'open' }).innerHTML = '<button>Shadow button</button>';
+      }
+    });
+  </script>
+</body>
+</html>

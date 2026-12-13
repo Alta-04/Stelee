@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+      - run: npm run lint
+
+  smoke:
+    # Loads the unpacked extension in headless Chrome and drives it end to end
+    # against the local test fixtures (no model or network needed).
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
+      - run: npm run smoke
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run build
+      # Run the same checks against the release zip, so a file missing from
+      # the package fails CI instead of failing for users.
+      - name: Smoke test the release zip
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/release"
+          STELEE_EXTENSION_DIR="$RUNNER_TEMP/release" npm run smoke
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stelee-extension
+          path: dist/*.zip

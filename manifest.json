@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Stelee",
+  "version": "0.3.0",
+  "description": "Privacy-first browser agent: semantic page trees over CDP, on-device redaction, and a local or cloud LLM.",
+  "minimum_chrome_version": "125",
+  "icons": { "128": "icons/icon128.png" },
+  "permissions": [
+    "debugger",
+    "scripting",
+    "storage",
+    "sidePanel",
+    "offscreen",
+    "alarms",
+    "notifications",
+    "tabGroups",
+    "contextMenus",
+    "downloads"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Open Stelee",
+    "default_icon": { "128": "icons/icon128.png" }
+  },
+  "omnibox": { "keyword": "st" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Open Stelee"
+    },
+    "capture-tree": {
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "Capture the semantic tree of this page"
+    },
+    "new-task": {
+      "suggested_key": { "default": "Alt+Shift+A" },
+      "description": "Start a new agent task"
+    },
+    "read-page": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Read this page aloud"
+    }
+  }
+}

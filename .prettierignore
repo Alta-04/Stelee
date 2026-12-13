@@ -1,0 +1,5 @@
+lib/onnxruntime-web/
+lib/tesseract.min.js
+lib/worker.min.js
+lib/tesseract-core-simd.wasm.js
+tests/fixtures/*.json

@@ -1,0 +1,25 @@
+Stelee
+Copyright 2026 Roger E and Ajay Krishna D
+
+Stelee was originally designed and developed by Roger E
+(https://github.com/Alta-04) and Ajay Krishna D
+(https://github.com/ajaykrishnad).
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). Under
+section 4(d) of that license, any redistribution of Stelee or of a work
+derived from it must include a readable copy of this NOTICE file,
+including the credit to the original developers above.
+
+This product includes software derived from Web-Use
+(https://github.com/Jeomon/Web-Use), Copyright (c) 2025 CursorTouch,
+licensed under the MIT License. Stelee's semantic page tree, loop guard
+and page-marking run loop are adapted from it.
+
+This product bundles third-party components (ONNX Runtime Web,
+tesseract.js, tesseract.js-core and the Ultra-Light-Fast-Generic-Face-
+Detector-1MB model) under their own licenses. Their notices are in
+THIRD_PARTY_NOTICES.md.
+
+"Stelee" is the name of the original project. The Apache License does
+not grant permission to use it for derived or modified versions
+(section 6); please give your fork its own name.

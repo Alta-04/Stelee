@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stelee</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="bar">
+    <h1 class="brand"><span class="mark" aria-hidden="true"></span>Stelee</h1>
+    <div class="bar-actions">
+      <button id="model-pill" class="model-btn unset" type="button" title="Model settings" aria-pressed="false">
+        <span class="dot" aria-hidden="true"></span><span class="label" id="model-pill-text">No model</span>
+      </button>
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="Switch theme" title="Switch theme"><i data-icon="moon"></i></button>
+      <button id="options-btn" class="icon-btn" type="button" aria-label="All settings" title="All settings"><i data-icon="sliders"></i></button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tabbtn-agent" data-tab="agent" aria-controls="tab-agent">Agent</button>
+    <button class="tab" role="tab" id="tabbtn-inspect" data-tab="inspect" aria-controls="tab-inspect">Inspect</button>
+    <button class="tab" role="tab" id="tabbtn-library" data-tab="library" aria-controls="tab-library">Library</button>
+    <button class="tab" role="tab" id="tabbtn-autofill" data-tab="autofill" aria-controls="tab-autofill">Autofill</button>
+    <button class="tab" role="tab" id="tabbtn-redact" data-tab="redact" aria-controls="tab-redact">Redact</button>
+  </nav>
+
+  <main>
+    <!-- ============ AGENT ============ -->
+    <section class="panel" id="tab-agent" role="tabpanel" aria-labelledby="tabbtn-agent" hidden>
+      <div id="setup-card" class="box box-inverse" hidden>
+        <h2>Get started</h2>
+        <p class="lead">Choose a model so the agent can think. Local keeps every page on this computer.</p>
+        <div class="row">
+          <button id="setup-local-btn" class="btn btn-primary btn-wide" type="button"><i data-icon="chip"></i>Local model</button>
+          <button id="setup-cloud-btn" class="btn btn-wide" type="button"><i data-icon="globe"></i>Cloud provider</button>
+        </div>
+      </div>
+
+      <div class="box composer">
+        <textarea id="task-input" rows="3" aria-label="Task" placeholder="What should Stelee do on this page?"></textarea>
+        <div class="composer-bar">
+          <button id="voice-btn" class="icon-btn bare" type="button" title="Speak the task" aria-label="Speak the task"><i data-icon="mic"></i></button>
+          <button id="task-save-btn" class="icon-btn bare" type="button" title="Save this task to the Library" aria-label="Save this task to the Library"><i data-icon="bookmark"></i></button>
+          <span class="spacer"></span>
+          <span class="hint"><kbd>Ctrl</kbd> <kbd>↵</kbd></span>
+          <button id="task-run-btn" class="btn btn-primary" type="button"><i data-icon="play" data-size="12"></i>Run</button>
+          <button id="task-stop-btn" class="btn btn-primary" type="button" hidden><i data-icon="stop" data-size="12"></i>Stop</button>
+        </div>
+        <div class="composer-meta">
+          <span id="task-status" class="status" role="status"></span>
+          <span id="task-usage" class="usage"></span>
+        </div>
+        <div id="budget-meter" class="meter" role="progressbar" aria-label="Share of the token limit used" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+      </div>
+
+      <div id="site-note" class="site-note" hidden>
+        <i data-icon="shield" data-size="14"></i>
+        <span id="site-note-text"></span>
+        <button id="site-note-btn" class="btn btn-small" type="button">Allow here</button>
+      </div>
+
+      <details class="box" id="run-settings">
+        <summary><i data-icon="sliders" data-size="14"></i>Run settings <span id="settings-hint" class="summary-hint"></span></summary>
+        <div class="details-body">
+          <div class="grid2" style="margin-top:10px">
+            <div class="field"><label for="set-maxsteps">Max steps</label><input type="number" id="set-maxsteps" min="1" max="100" /></div>
+            <div class="field"><label for="set-detail">Page detail</label>
+              <select id="set-detail">
+                <option value="compact">Compact</option>
+                <option value="lossless">Full</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px">
+            <div class="field"><label for="set-vision">Screenshots to the model</label>
+              <select id="set-vision">
+                <option value="off">Never</option>
+                <option value="auto">Only when the agent asks</option>
+                <option value="always">Every step</option>
+              </select>
+            </div>
+            <div class="field"><label for="set-tokenbudget">Token limit per run</label>
+              <select id="set-tokenbudget">
+                <option value="0">No limit</option>
+                <option value="25000">25k tokens</option>
+                <option value="50000">50k tokens</option>
+                <option value="100000">100k tokens</option>
+                <option value="250000">250k tokens</option>
+                <option value="500000">500k tokens</option>
+                <option value="1000000">1M tokens</option>
+              </select>
+            </div>
+          </div>
+          <div class="group-label">This site</div>
+          <div class="site-row">
+            <span id="site-current" class="site-current">No website open</span>
+            <button id="site-block-btn" class="btn btn-small" type="button" disabled><i data-icon="shield" data-size="12"></i><span>Never on this site</span></button>
+          </div>
+          <div class="group-label">Safety</div>
+          <label class="check">Ask before opening sites the task didn't mention, or links carrying data<input type="checkbox" id="set-guardnav" /></label>
+          <label class="check">Ask before risky actions (submit, pay, delete, scripts)<input type="checkbox" id="set-confirmrisky" /></label>
+          <label class="check">Ask before every action<input type="checkbox" id="set-approveeach" /></label>
+          <label class="check">Allow file downloads<input type="checkbox" id="set-allowdownloads" /></label>
+          <label class="check">Allow model-written JavaScript (run_script)<input type="checkbox" id="set-allowscript" /></label>
+          <div class="group-label">Privacy &amp; speed</div>
+          <label class="check">Mask my saved details (name, phone, address) wherever they appear<input type="checkbox" id="set-redactprofile" /></label>
+          <label class="check">Send only what changed when the page stays the same<input type="checkbox" id="set-diffs" /></label>
+          <div class="group-label">Display</div>
+          <label class="check">Animated cursor and narration on the page<input type="checkbox" id="set-showcursor" /></label>
+          <label class="check">Group the task's tabs as "Stelee"<input type="checkbox" id="set-grouptabs" /></label>
+          <label class="check">Step thumbnails (kept in this panel only)<input type="checkbox" id="set-timeline" /></label>
+        </div>
+      </details>
+
+      <div id="suggestions" class="suggestions">
+        <span class="label">Try</span>
+        <button class="suggestion" type="button" data-task="Summarise this page in five bullet points"><i data-icon="sparkle" data-size="14"></i>Summarise this page in five bullet points</button>
+        <button class="suggestion" type="button" data-task="Find the contact email or support page on this site"><i data-icon="search" data-size="14"></i>Find the contact email or support page on this site</button>
+        <button class="suggestion" type="button" data-task="Collect every product name and price on this page into a table"><i data-icon="table" data-size="14"></i>Collect every product name and price into a table</button>
+      </div>
+
+      <div id="feed-box" hidden>
+        <div class="feed-intro"><span class="label">Run</span><span id="run-goal" class="goal"></span></div>
+        <div id="task-log" class="feed" aria-live="polite"></div>
+      </div>
+
+      <div id="data-box" class="box" hidden>
+        <div class="box-head">
+          <h2>Collected data<span id="data-count" class="count"></span></h2>
+          <div class="tools">
+            <button id="data-csv-btn" class="btn btn-small" type="button"><i data-icon="download" data-size="13"></i>CSV</button>
+            <button id="data-json-btn" class="btn btn-small" type="button"><i data-icon="download" data-size="13"></i>JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:0"><table id="data-table"></table></div>
+      </div>
+
+      <div id="receipt-box" class="box" hidden>
+        <div id="receipt-part">
+          <h2>Privacy receipt</h2>
+          <div id="receipt" class="receipt"></div>
+        </div>
+        <div class="row">
+          <button id="macro-save-btn" class="btn btn-small" type="button" disabled title="Save the successful steps so they can be replayed without the model"><i data-icon="redo" data-size="13"></i>Save as recording</button>
+          <span class="spacer"></span>
+          <button id="trace-json-btn" class="btn btn-small btn-ghost" type="button" disabled>JSON</button>
+          <button id="trace-md-btn" class="btn btn-small btn-ghost" type="button" disabled>Markdown</button>
+        </div>
+      </div>
+
+      <div id="confirm-card" class="box box-inverse sticky-card" hidden role="alertdialog" aria-labelledby="confirm-title">
+        <p class="card-title" id="confirm-title"><i data-icon="shield"></i>Approve this action?</p>
+        <p id="confirm-reason" class="confirm-reason"></p>
+        <pre id="confirm-action" class="confirm-action"></pre>
+        <div class="row">
+          <button id="confirm-yes" class="btn btn-primary btn-wide" type="button">Approve</button>
+          <button id="confirm-no" class="btn btn-wide" type="button">Decline</button>
+        </div>
+      </div>
+
+      <div id="ask-card" class="box box-inverse sticky-card" hidden role="alertdialog" aria-labelledby="ask-title">
+        <p class="card-title" id="ask-title"><i data-icon="message"></i>The agent needs you</p>
+        <p id="askuser-question" class="confirm-reason"></p>
+        <p class="note">Do it in the tab (log in, solve a CAPTCHA, enter a code), then reply here. Never type passwords or codes here: replies go to the model.</p>
+        <textarea id="askuser-answer" rows="2" placeholder="Your reply, e.g. done"></textarea>
+        <div class="row">
+          <button id="askuser-send" class="btn btn-primary" type="button">Reply</button>
+          <button id="askuser-done" class="btn" type="button">I did it</button>
+          <span class="spacer"></span>
+          <button id="askuser-skip" class="btn" type="button">Skip</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSPECT ============ -->
+    <section class="panel" id="tab-inspect" role="tabpanel" aria-labelledby="tabbtn-inspect" hidden>
+      <div class="box">
+        <div class="box-head">
+          <h2>Page tree</h2>
+          <span id="capture-status" class="status" role="status"></span>
+        </div>
+        <button id="capture-btn" class="btn btn-primary" type="button" style="width:100%"><i data-icon="scan"></i>Capture this page</button>
+        <div class="chips" role="group" aria-label="Capture options">
+          <label class="chip"><input type="checkbox" id="opt-lossless" checked />Every element</label>
+          <label class="chip"><input type="checkbox" id="opt-viewport" />Viewport only</label>
+          <label class="chip"><input type="checkbox" id="opt-hidden" />Hidden too</label>
+          <label class="chip"><input type="checkbox" id="opt-allattrs" />All attributes</label>
+        </div>
+        <div id="stats"></div>
+      </div>
+
+      <div class="box" id="read-box">
+        <div class="box-head">
+          <h2>Read aloud</h2>
+          <span id="read-status" class="status" role="status"></span>
+        </div>
+        <button id="read-start-btn" class="btn" type="button" style="width:100%"><i data-icon="message"></i>Read this page</button>
+        <div id="read-body" hidden>
+          <div class="read-controls">
+            <button id="read-play-btn" class="icon-btn" type="button" title="Read from here (Space)" aria-label="Read from here"><i data-icon="play"></i></button>
+            <button id="read-stop-btn" class="icon-btn" type="button" title="Stop (Esc)" aria-label="Stop"><i data-icon="x"></i></button>
+            <select id="read-filter" aria-label="Show">
+              <option value="all">Everything</option>
+              <option value="headings">Headings</option>
+              <option value="links">Links</option>
+              <option value="buttons">Buttons</option>
+              <option value="fields">Fields</option>
+              <option value="landmarks">Regions</option>
+            </select>
+            <select id="read-rate" aria-label="Speed">
+              <option value="0.8">0.8×</option>
+              <option value="1">1×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <select id="read-voice" aria-label="Voice" style="margin-top:8px"></select>
+          <ul id="read-list" class="read-list" role="listbox" tabindex="0" aria-label="Page outline"></ul>
+          <p class="note"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>H</kbd> <kbd>L</kbd> <kbd>B</kbd> <kbd>F</kbd> <kbd>D</kbd> next heading, link, button, field, region (<kbd>Shift</kbd> goes back) · <kbd>Space</kbd> read on · <kbd>Enter</kbd> click or edit · <kbd>Esc</kbd> stop. Spoken on this computer; nothing is sent to a model.</p>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="tree-tools">
+          <div class="search"><i data-icon="search" data-size="14"></i><input type="search" id="tree-filter" placeholder="Filter lines" aria-label="Filter tree lines" /></div>
+          <button id="wrap-btn" class="icon-btn" type="button" title="Wrap long lines" aria-label="Wrap long lines" aria-pressed="false"><i data-icon="wrap"></i></button>
+          <button id="copy-btn" class="icon-btn" type="button" title="Copy tree" aria-label="Copy tree"><i data-icon="copy"></i></button>
+          <button id="download-btn" class="icon-btn" type="button" title="Download as .txt" aria-label="Download as .txt"><i data-icon="download"></i></button>
+        </div>
+        <pre id="tree-output" class="tree-output placeholder">Capture a page to see its semantic tree. Sensitive values are masked before they're shown or sent anywhere.</pre>
+      </div>
+
+      <div class="box">
+        <h2>Ask about this page</h2>
+        <textarea id="ask-input" rows="3" placeholder="What can I do on this page?"></textarea>
+        <div class="row">
+          <button id="ask-btn" class="btn btn-primary" type="button">Ask</button>
+          <button id="ask-stop-btn" class="btn" type="button" disabled>Stop</button>
+          <button id="summary-btn" class="btn" type="button" title="One-click summary of the page"><i data-icon="sparkle" data-size="14"></i>TL;DR</button>
+          <span id="ask-status" class="status" role="status"></span>
+        </div>
+        <div id="ask-output" class="output" aria-live="polite"></div>
+      </div>
+
+      <div class="box">
+        <h2>Watch for changes</h2>
+        <p class="note">Re-checks the page in a background tab and notifies you when an element's text changes, such as a price or a stock label. Capture the page first to pick an element.</p>
+        <div class="grid3">
+          <div class="field"><label for="watch-el">Element #</label><input type="text" id="watch-el" placeholder="whole page" /></div>
+          <div class="field"><label for="watch-every">Every (min)</label><input type="number" id="watch-every" min="5" max="1440" value="30" /></div>
+          <div class="field"><label for="watch-label">Name</label><input type="text" id="watch-label" placeholder="optional" /></div>
+        </div>
+        <div class="row">
+          <button id="watch-add-btn" class="btn" type="button"><i data-icon="bell" data-size="14"></i>Watch</button>
+          <span id="watch-status" class="status" role="status"></span>
+        </div>
+        <ul id="watch-list" class="list" style="margin-top:14px"></ul>
+      </div>
+    </section>
+
+    <!-- ============ LIBRARY ============ -->
+    <section class="panel" id="tab-library" role="tabpanel" aria-labelledby="tabbtn-library" hidden>
+      <div class="box">
+        <h2>Saved tasks</h2>
+        <ul id="tasks-list" class="list"></ul>
+      </div>
+      <div class="box">
+        <div class="box-head">
+          <h2>Recordings</h2>
+          <button id="teach-btn" class="btn btn-small" type="button" title="Do the task yourself while Stelee writes down each step"><i data-icon="pointer" data-size="12"></i>Teach</button>
+        </div>
+        <div id="teach-box" class="teach" hidden>
+          <div class="teach-head"><span class="rec-dot" aria-hidden="true"></span><span id="teach-where">Recording</span></div>
+          <p class="note">Do the task in the tab as usual. Each click, entry and choice is added below. Passwords and codes are never recorded.</p>
+          <ol id="teach-steps" class="teach-steps" aria-live="polite"></ol>
+          <p id="teach-note" class="teach-note" hidden></p>
+          <div class="field" style="margin-top:12px"><label for="teach-name">Name</label><input id="teach-name" type="text" maxlength="80" placeholder="e.g. Check my order status" /></div>
+          <div class="row end">
+            <button id="teach-cancel-btn" class="btn btn-small btn-ghost" type="button">Cancel</button>
+            <button id="teach-save-btn" class="btn btn-small btn-primary" type="button" disabled><i data-icon="check" data-size="12"></i>Save recording</button>
+          </div>
+        </div>
+        <span id="macros-status" class="status" role="status"></span>
+        <ul id="macros-list" class="list"></ul>
+      </div>
+      <div class="box">
+        <div class="box-head">
+          <h2>History</h2>
+          <button id="history-clear-btn" class="btn btn-small btn-ghost" type="button">Clear</button>
+        </div>
+        <ul id="history-list" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ AUTOFILL ============ -->
+    <section class="panel" id="tab-autofill" role="tabpanel" aria-labelledby="tabbtn-autofill" hidden>
+      <div class="box">
+        <h2>Autofill this page</h2>
+        <label class="check" style="padding-top:0">Let the model match unclear fields (it sees field labels only, never your values)<input type="checkbox" id="af-use-ai" /></label>
+        <div class="row">
+          <button id="af-run-btn" class="btn btn-primary" type="button"><i data-icon="pencil" data-size="14"></i>Autofill</button>
+          <button id="redact-toggle-btn" class="btn" type="button" aria-pressed="false"><i data-icon="eye" data-size="14"></i>Highlight sensitive fields</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span id="af-status" class="status" role="status"></span>
+          <span id="redact-status" class="status" role="status"></span>
+        </div>
+        <div id="af-log" class="task-log"></div>
+      </div>
+
+      <div class="box">
+        <h2>Saved info</h2>
+        <p class="note">Stored only on this device. The agent types these as <code>{{profile.…}}</code> placeholders without ever seeing them. Never saved or filled: ID numbers, bank or card details, OTPs, PINs, passwords.</p>
+        <div id="profile-fields"></div>
+        <div class="row">
+          <button id="pf-save-btn" class="btn btn-primary" type="button">Save info</button>
+          <span id="pf-status" class="status" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REDACT ============ -->
+    <section class="panel" id="tab-redact" role="tabpanel" aria-labelledby="tabbtn-redact" hidden>
+      <div class="box">
+        <h2>Screenshot redaction</h2>
+        <p class="note">Captures the visible tab, then on this device blurs faces and blacks out sensitive values and fields. The redacted image is the only one Stelee would ever send to a model.</p>
+        <button id="shot-run-btn" class="btn btn-primary" type="button" style="width:100%"><i data-icon="scan"></i>Capture &amp; redact</button>
+        <label class="check" style="margin-top:6px">Fast mode: OCR and face detection only inside images, video and frames<input type="checkbox" id="shot-targeted" checked /></label>
+        <span id="shot-status" class="status" role="status"></span>
+        <div id="compare" class="compare" hidden>
+          <img id="shot-redacted" alt="Redacted screenshot" />
+          <div class="top"><img id="shot-original" alt="Original screenshot" /></div>
+          <div class="handle" aria-hidden="true"></div>
+          <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="Drag to compare original and redacted" />
+        </div>
+        <div class="compare-labels" id="compare-labels" hidden><span>← Original</span><span>Redacted →</span></div>
+        <div class="row" id="shot-actions" hidden>
+          <button id="shot-open-btn" class="btn btn-small" type="button"><i data-icon="eye" data-size="13"></i>Open redacted image</button>
+        </div>
+        <div id="shot-log" class="task-log findings"></div>
+      </div>
+    </section>
+
+    <!-- ============ MODEL (opened from the header) ============ -->
+    <section class="panel" id="tab-model" role="region" aria-label="Model settings" hidden>
+      <div class="panel-title">
+        <h2>Model</h2>
+        <button id="model-close-btn" class="icon-btn bare" type="button" aria-label="Close model settings" title="Close"><i data-icon="x"></i></button>
+      </div>
+      <div class="box">
+        <div class="segmented" id="mode-toggle" role="radiogroup" aria-label="Model location">
+          <button class="seg-btn" type="button" role="radio" data-mode="local">Local</button>
+          <button class="seg-btn" type="button" role="radio" data-mode="cloud">Cloud</button>
+        </div>
+        <div class="field">
+          <label for="provider-select">Provider</label>
+          <select id="provider-select"></select>
+        </div>
+        <div class="field" id="baseurl-field">
+          <label for="base-url">Base URL</label>
+          <input type="text" id="base-url" spellcheck="false" />
+        </div>
+        <div class="field" id="apikey-field">
+          <label for="api-key">API key</label>
+          <div class="input-row">
+            <input type="password" id="api-key" placeholder="paste API key" autocomplete="off" spellcheck="false" />
+            <button id="toggle-key-visibility" class="btn" type="button">Show</button>
+          </div>
+          <label class="check">Remember the key on this device (off: forget it when the browser closes)<input type="checkbox" id="remember-key" checked /></label>
+        </div>
+        <div class="field">
+          <label for="model-name">Model</label>
+          <input type="text" id="model-name" list="model-list" spellcheck="false" placeholder="llama3.1, gpt-4.1, claude-sonnet-5-5…" />
+          <datalist id="model-list"></datalist>
+        </div>
+        <div class="field" id="numctx-field">
+          <label for="num-ctx">Context window (tokens)</label>
+          <input type="number" id="num-ctx" min="2048" step="1024" />
+        </div>
+        <div class="row">
+          <button id="save-model-btn" class="btn btn-primary" type="button">Save</button>
+          <button id="test-model-btn" class="btn" type="button">Test connection</button>
+        </div>
+        <div class="row" style="margin-top:8px"><span id="model-status" class="status" role="status"></span></div>
+        <p class="note" style="margin-top:12px">Keys are only ever sent to the provider you choose. Cloud providers receive the redacted page tree (and, with screenshots on, a redacted screenshot).</p>
+      </div>
+
+      <div class="box" id="local-setup" hidden>
+        <div class="box-head">
+          <h2>Set up a local model</h2>
+          <button id="local-check-btn" class="btn btn-small btn-ghost" type="button"><i data-icon="redo" data-size="12"></i>Check again</button>
+        </div>
+        <span id="local-status" class="status" role="status"></span>
+        <div id="local-setup-body"></div>
+      </div>
+
+      <div class="box">
+        <h2>Key lock</h2>
+        <p class="note">Optional. Encrypts remembered API keys with a passphrase (AES-256-GCM). You unlock once per browser session. Forget the passphrase and you re-enter your keys.</p>
+        <p id="lock-state" class="mono" style="margin:0 0 12px"></p>
+        <div class="input-row">
+          <input type="password" id="lock-pass" placeholder="passphrase" autocomplete="new-password" aria-label="Passphrase" />
+        </div>
+        <div class="row">
+          <button id="lock-enable-btn" class="btn btn-small" type="button"><i data-icon="lock" data-size="13"></i>Turn on lock</button>
+          <button id="lock-unlock-btn" class="btn btn-small" type="button">Unlock</button>
+          <button id="lock-lock-btn" class="btn btn-small" type="button"><i data-icon="lock" data-size="13"></i>Lock now</button>
+          <button id="lock-disable-btn" class="btn btn-small btn-ghost" type="button">Turn off lock</button>
+        </div>
+        <div class="row" style="margin-top:8px"><span id="lock-status" class="status" role="status"></span></div>
+      </div>
+
+      <div class="box">
+        <h2>Shortcuts</h2>
+        <div class="shortcuts">
+          <kbd>Alt+Shift+S</kbd><span>Open Stelee</span>
+          <kbd>Alt+Shift+C</kbd><span>Capture the page</span>
+          <kbd>Alt+Shift+A</kbd><span>Start a task</span>
+          <kbd>st ␣ task</kbd><span>From the address bar</span>
+          <kbd>Right-click</kbd><span>Ask about selected text</span>
+        </div>
+        <p class="note" style="margin-top:12px">Change keys at chrome://extensions/shortcuts.</p>
+      </div>
+      <button id="options-link-btn" class="btn" type="button"><i data-icon="sliders" data-size="14"></i>All settings, backup &amp; data</button>
+    </section>
+  </main>
+
+  <script src="sidepanel.js" type="module"></script>
+</body>
+</html>

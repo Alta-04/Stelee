@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration
+config.local.*
+secrets.*
+# Dependencies
+node_modules/
+
+# Optional local OCR language data (download separately, see README)
+lib/tessdata/
+dist/

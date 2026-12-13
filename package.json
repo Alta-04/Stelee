@@ -1,0 +1,30 @@
+{
+  "name": "stelee",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Privacy-first browser agent (Chrome MV3 extension)",
+  "license": "Apache-2.0",
+  "author": "Roger E (https://github.com/Alta-04)",
+  "contributors": [
+    "Ajay Krishna D (https://github.com/ajaykrishnad)"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "node scripts/check-syntax.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,mjs,json,css,html,md}\"",
+    "fixture": "node scripts/capture-fixture.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

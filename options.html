@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stelee · Settings</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body class="options">
+  <header class="bar options-bar">
+    <h1 class="brand"><span class="mark" aria-hidden="true"></span>Stelee <span class="brand-sub">Settings</span></h1>
+    <span id="version" class="mono"></span>
+  </header>
+
+  <div class="options-layout">
+    <nav class="options-nav" aria-label="Settings sections">
+      <a href="#appearance">Appearance</a>
+      <a href="#model">Model</a>
+      <a href="#agent">Agent</a>
+      <a href="#sites">Sites</a>
+      <a href="#saved-info">Saved info</a>
+      <a href="#data">Data &amp; privacy</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <main class="options-main">
+      <!-- ============ APPEARANCE ============ -->
+      <section id="appearance" class="opt-section">
+        <h2 class="section-title">Appearance</h2>
+        <div class="box">
+          <div class="field">
+            <span class="label" id="theme-label">Theme</span>
+            <div class="segmented" id="theme-toggle" role="radiogroup" aria-labelledby="theme-label" style="margin-bottom:0">
+              <button class="seg-btn" type="button" role="radio" data-theme-choice="system">System</button>
+              <button class="seg-btn" type="button" role="radio" data-theme-choice="light">Light</button>
+              <button class="seg-btn" type="button" role="radio" data-theme-choice="dark">Dark</button>
+            </div>
+          </div>
+          <p class="note" style="margin-top:10px">Applies to the side panel and this page. The sun/moon button in the panel switches between light and dark.</p>
+        </div>
+      </section>
+
+      <!-- ============ MODEL ============ -->
+      <section id="model" class="opt-section">
+        <h2 class="section-title">Model</h2>
+        <div class="box">
+          <div class="segmented" id="mode-toggle" role="radiogroup" aria-label="Model location">
+            <button class="seg-btn" type="button" role="radio" data-mode="local">Local</button>
+            <button class="seg-btn" type="button" role="radio" data-mode="cloud">Cloud</button>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="provider-select">Provider</label>
+              <select id="provider-select"></select>
+            </div>
+            <div class="field">
+              <label for="model-name">Model</label>
+              <input type="text" id="model-name" list="model-list" spellcheck="false" placeholder="llama3.1, gpt-4.1, claude-sonnet-5-5…" />
+              <datalist id="model-list"></datalist>
+            </div>
+          </div>
+          <div class="field" id="baseurl-field">
+            <label for="base-url">Base URL</label>
+            <input type="text" id="base-url" spellcheck="false" />
+          </div>
+          <div class="field" id="apikey-field">
+            <label for="api-key">API key</label>
+            <div class="input-row">
+              <input type="password" id="api-key" placeholder="paste API key" autocomplete="off" spellcheck="false" />
+              <button id="toggle-key-visibility" class="btn" type="button">Show</button>
+            </div>
+            <label class="check">Remember the key on this device (off: forget it when the browser closes)<input type="checkbox" id="remember-key" checked /></label>
+          </div>
+          <div class="field" id="numctx-field">
+            <label for="num-ctx">Context window (tokens)</label>
+            <input type="number" id="num-ctx" min="2048" step="1024" />
+          </div>
+          <div class="row">
+            <button id="save-model-btn" class="btn btn-primary" type="button">Save</button>
+            <button id="test-model-btn" class="btn" type="button">Test connection</button>
+            <span id="model-status" class="status" role="status"></span>
+          </div>
+          <p class="note" style="margin-top:12px">Keys are only ever sent to the provider you choose. Cloud providers receive the redacted page tree (and, with screenshots on, a redacted screenshot).</p>
+        </div>
+
+        <div class="box" id="local-setup" hidden>
+          <div class="box-head">
+            <h2>Set up a local model</h2>
+            <button id="local-check-btn" class="btn btn-small btn-ghost" type="button"><i data-icon="redo" data-size="12"></i>Check again</button>
+          </div>
+          <span id="local-status" class="status" role="status"></span>
+          <div id="local-setup-body"></div>
+        </div>
+        <div class="box">
+          <h2>Key lock</h2>
+          <p class="note">Optional. Encrypts remembered API keys with a passphrase (AES-256-GCM). You unlock once per browser session. Forget the passphrase and you re-enter your keys.</p>
+          <p id="lock-state" class="mono" style="margin:0 0 12px"></p>
+          <div class="input-row">
+            <input type="password" id="lock-pass" placeholder="passphrase" autocomplete="new-password" aria-label="Passphrase" />
+            <button id="lock-enable-btn" class="btn" type="button"><i data-icon="lock" data-size="13"></i>Turn on lock</button>
+            <button id="lock-unlock-btn" class="btn" type="button">Unlock</button>
+            <button id="lock-lock-btn" class="btn" type="button"><i data-icon="lock" data-size="13"></i>Lock now</button>
+            <button id="lock-disable-btn" class="btn btn-ghost" type="button">Turn off lock</button>
+          </div>
+          <div class="row" style="margin-top:8px"><span id="lock-status" class="status" role="status"></span></div>
+        </div>
+      </section>
+
+      <!-- ============ AGENT ============ -->
+      <section id="agent" class="opt-section">
+        <h2 class="section-title">Agent</h2>
+        <div class="box">
+          <h2>Defaults for every run</h2>
+          <div class="grid3" style="grid-template-columns:1fr 1fr 1.4fr">
+            <div class="field"><label for="set-maxsteps">Max steps</label><input type="number" id="set-maxsteps" min="1" max="100" /></div>
+            <div class="field"><label for="set-detail">Page detail</label>
+              <select id="set-detail">
+                <option value="compact">Compact</option>
+                <option value="lossless">Full</option>
+              </select>
+            </div>
+            <div class="field"><label for="set-vision">Screenshots to the model</label>
+              <select id="set-vision">
+                <option value="off">Never</option>
+                <option value="auto">Only when the agent asks</option>
+                <option value="always">Every step</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;max-width:260px"><label for="set-tokenbudget">Token limit per run</label>
+            <select id="set-tokenbudget">
+              <option value="0">No limit</option>
+                <option value="25000">25k tokens</option>
+                <option value="50000">50k tokens</option>
+                <option value="100000">100k tokens</option>
+                <option value="250000">250k tokens</option>
+                <option value="500000">500k tokens</option>
+                <option value="1000000">1M tokens</option>
+            </select>
+          </div>
+          <p class="note">A run stops once it has used this many tokens (prompt + reply). The panel shows a live counter while a task runs. Replays and scheduled recordings use no tokens.</p>
+        </div>
+        <div class="box">
+          <h2>Safety</h2>
+          <label class="check">Ask before opening sites the task didn't mention, or links carrying data<input type="checkbox" id="set-guardnav" /></label>
+          <label class="check">Ask before risky actions (submit, pay, delete, scripts)<input type="checkbox" id="set-confirmrisky" /></label>
+          <label class="check">Ask before every action<input type="checkbox" id="set-approveeach" /></label>
+          <label class="check">Allow file downloads during tasks<input type="checkbox" id="set-allowdownloads" /></label>
+          <label class="check">Allow model-written JavaScript (run_script)<input type="checkbox" id="set-allowscript" /></label>
+        </div>
+        <div class="box">
+          <h2>Privacy &amp; speed</h2>
+          <label class="check">Mask my saved details (name, phone, address) wherever they appear<input type="checkbox" id="set-redactprofile" /></label>
+          <label class="check">Send only what changed when the page stays the same<input type="checkbox" id="set-diffs" /></label>
+        </div>
+        <div class="box">
+          <h2>Display</h2>
+          <label class="check">Animated cursor and narration on the page<input type="checkbox" id="set-showcursor" /></label>
+          <label class="check">Group the task's tabs as "Stelee"<input type="checkbox" id="set-grouptabs" /></label>
+          <label class="check">Step thumbnails (kept in the panel only)<input type="checkbox" id="set-timeline" /></label>
+        </div>
+        <p class="note">Changes save as you make them and apply to the next run.</p>
+      </section>
+
+      <!-- ============ SITES ============ -->
+      <section id="sites" class="opt-section">
+        <h2 class="section-title">Sites</h2>
+        <div class="box">
+          <div class="field">
+            <span class="label" id="site-mode-label">Where the agent may work</span>
+            <div class="segmented" id="site-mode" role="radiogroup" aria-labelledby="site-mode-label" style="margin-bottom:0">
+              <button class="seg-btn" type="button" role="radio" data-site-mode="all">Everywhere except blocked</button>
+              <button class="seg-btn" type="button" role="radio" data-site-mode="allowlist">Only allowed sites</button>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:14px">
+            <div class="field"><label for="sites-blocked">Never on these sites</label>
+              <textarea id="sites-blocked" rows="7" spellcheck="false" placeholder="mybank.com&#10;*.internal.example.com"></textarea>
+            </div>
+            <div class="field" id="sites-allowed-field"><label for="sites-allowed">Only on these sites</label>
+              <textarea id="sites-allowed" rows="7" spellcheck="false" placeholder="github.com&#10;news.ycombinator.com"></textarea>
+            </div>
+          </div>
+          <div class="row">
+            <button id="sites-save-btn" class="btn btn-primary" type="button">Save</button>
+            <span id="sites-status" class="status" role="status"></span>
+          </div>
+          <p class="note" style="margin-top:12px">One site per line. <code>example.com</code> covers every subdomain; <code>*.example.com</code> covers subdomains only. Blocked always wins. Rules apply to agent runs, replays, scheduled recordings, Teach mode and Ask about this page: the agent stops before reading a blocked page and refuses to open one. The panel's Run settings have a one-click "Never on this site".</p>
+        </div>
+      </section>
+
+      <!-- ============ SAVED INFO ============ -->
+      <section id="saved-info" class="opt-section">
+        <h2 class="section-title">Saved info</h2>
+        <div class="box">
+          <p class="note">Used by Autofill and typed by the agent as <code>{{profile.…}}</code> placeholders, so the model never sees the values. Stored only on this device. Never saved or filled: ID numbers, bank or card details, OTPs, PINs, passwords.</p>
+          <div id="profile-fields" class="profile-grid"></div>
+          <div class="row">
+            <button id="pf-save-btn" class="btn btn-primary" type="button">Save info</button>
+            <span id="pf-status" class="status" role="status"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DATA ============ -->
+      <section id="data" class="opt-section">
+        <h2 class="section-title">Data &amp; privacy</h2>
+        <div class="box">
+          <h2>What Stelee stores</h2>
+          <p class="note">Everything stays in this browser profile. There is no Stelee server and no telemetry. <a id="privacy-link" href="PRIVACY.md" target="_blank" rel="noopener">Read the privacy policy</a>.</p>
+          <div class="tiles" id="data-tiles" style="margin-top:0"></div>
+        </div>
+
+        <div class="box">
+          <h2>Backup</h2>
+          <p class="note">Saves your agent settings, saved tasks, recordings and history to a file. API keys and model settings are never included.</p>
+          <label class="check" style="padding-top:0">Include my saved info (name, email, phone, address)<input type="checkbox" id="backup-profile" /></label>
+          <div class="row">
+            <button id="export-btn" class="btn" type="button"><i data-icon="download" data-size="14"></i>Export backup</button>
+            <button id="import-btn" class="btn" type="button"><i data-icon="redo" data-size="14"></i>Import backup</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden />
+          </div>
+          <div class="row" style="margin-top:8px"><span id="backup-status" class="status" role="status"></span></div>
+          <p class="note" style="margin-top:12px">Only import files you made. Imports add tasks and recordings and update settings and saved info; they never turn on scripts or downloads, and recordings with script steps are refused.</p>
+        </div>
+
+        <div class="box">
+          <h2>Delete</h2>
+          <div class="danger-row">
+            <div><b>Run history</b><p class="note">The list of past runs in the Library.</p></div>
+            <button id="clear-history-btn" class="btn" type="button">Clear history</button>
+          </div>
+          <div class="danger-row">
+            <div><b>Saved info</b><p class="note">Your name, email, phone, address and the rest.</p></div>
+            <button id="clear-profile-btn" class="btn" type="button">Delete saved info</button>
+          </div>
+          <div class="danger-row">
+            <div><b>Everything</b><p class="note">API keys, model and agent settings, saved info, tasks, recordings, history and page watchers. This can't be undone.</p></div>
+            <button id="delete-all-btn" class="btn" type="button"><i data-icon="trash" data-size="14"></i>Delete everything</button>
+          </div>
+          <div class="row" style="margin-top:4px"><span id="data-status" class="status" role="status"></span></div>
+        </div>
+      </section>
+
+      <!-- ============ SHORTCUTS ============ -->
+      <section id="shortcuts" class="opt-section">
+        <h2 class="section-title">Shortcuts</h2>
+        <div class="box">
+          <div class="shortcuts" id="shortcut-list"></div>
+          <div class="row">
+            <button id="shortcuts-btn" class="btn" type="button"><i data-icon="keyboard" data-size="14"></i>Change shortcuts</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section id="about" class="opt-section">
+        <h2 class="section-title">About</h2>
+        <div class="box">
+          <p class="lead" style="margin-bottom:6px">Stelee reads pages as a semantic tree, drives the browser with the model you choose, and redacts what it sends on your device.</p>
+          <p class="note" id="about-version"></p>
+        </div>
+        <div class="box">
+          <h2>Credits</h2>
+          <p class="note" style="margin-top:0">Created by <strong>Roger E</strong> and <strong>Ajay Krishna D</strong>, the original developers.</p>
+          <p class="note">Open source under the Apache License 2.0. Forks and contributions are welcome; keep the NOTICE file, which credits the original developers.</p>
+          <p class="note">The semantic page tree is adapted from <a href="https://github.com/Jeomon/Web-Use" target="_blank" rel="noopener">Web-Use</a> by CursorTouch (MIT). Bundled: ONNX Runtime Web, tesseract.js and a face-detection model. Their licenses ship in THIRD_PARTY_NOTICES.md.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>
